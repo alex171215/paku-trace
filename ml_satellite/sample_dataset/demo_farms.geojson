@@ -1,0 +1,137 @@
+{
+  "type": "FeatureCollection",
+  "name": "paku_trace_demo_farms",
+  "data_origin": "SIMULATED_DEMO",
+  "legal_disclaimer": "Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "farm_id": "SYN-FARM-001",
+        "producer_code": "SYN-PROD-001",
+        "producer_label": "Productor Demostración 001 (Cooperativa Piloto Cacao)",
+        "crop": "cocoa",
+        "declared_area_ha": 2.8,
+        "tenure_status": "VERIFIED_TITLE",
+        "gnss_accuracy_meters": 3.4,
+        "client_sync_id": "demo-sync-001",
+        "satellite_scenario": "STABLE_AGROFOREST",
+        "expected_state": "ELEGIBLE_EXPORTACION",
+        "notes": "2.8 ha Point geometry (<3.5 ha threshold), clean Sentinel-1/2 post-2020, verified land title.",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-79.626123, -1.002456]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "farm_id": "SYN-FARM-002",
+        "producer_code": "SYN-PROD-002",
+        "producer_label": "Productor Demostración 002 (Caso Héroe Poda de Sombra)",
+        "crop": "cocoa",
+        "declared_area_ha": 4.2,
+        "tenure_status": "VERIFIED_TITLE",
+        "gnss_accuracy_meters": 4.1,
+        "client_sync_id": "demo-sync-002",
+        "satellite_scenario": "REVIEW_PRUNING",
+        "expected_state": "PENDIENTE_EVIDENCIA_CAMPO",
+        "notes": "4.2 ha Polygon (>4 ha EUDR rule). Optical NDVI drops from shade-tree pruning, while Sentinel-1 SAR VH/VV and GLCM remain stable -> routes to human review instead of false red deforestation block.",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.622501, -1.006501],
+          [-79.620614, -1.006501],
+          [-79.620614, -1.004692],
+          [-79.622501, -1.004692],
+          [-79.622501, -1.006501]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "farm_id": "SYN-FARM-003",
+        "producer_code": "SYN-PROD-003",
+        "producer_label": "Productor Demostración 003 (Tenencia en Trámite MAG)",
+        "crop": "cocoa",
+        "declared_area_ha": 3.8,
+        "tenure_status": "MAG_IN_PROCESS",
+        "gnss_accuracy_meters": 4.8,
+        "client_sync_id": "demo-sync-003",
+        "satellite_scenario": "STABLE_AGROFOREST",
+        "expected_state": "APTA_AMBIENTAL_PENDIENTE_LEGALIDAD",
+        "notes": "3.8 ha Polygon (>3.5 ha GNSS safety margin). Clean satellite & COA, but MAG_IN_PROCESS blocks EU TRACES NT export (Art. 9(1)(h)) and issues MAG/SIGTIERRAS titling referral.",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.617501, -1.004501],
+          [-79.615704, -1.004501],
+          [-79.615704, -1.002783],
+          [-79.617501, -1.002783],
+          [-79.617501, -1.004501]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "farm_id": "SYN-FARM-004",
+        "producer_code": "SYN-PROD-004",
+        "producer_label": "Productor Demostración 004 (Cruce BVP_MAATE Regulado)",
+        "crop": "cocoa",
+        "declared_area_ha": 5.1,
+        "tenure_status": "VERIFIED_TITLE",
+        "gnss_accuracy_meters": 3.9,
+        "client_sync_id": "demo-sync-004",
+        "satellite_scenario": "STABLE_AGROFOREST",
+        "expected_state": "REVISION_JURIDICO_AMBIENTAL",
+        "notes": "5.1 ha Polygon intersecting BVP_MAATE Tier-2 regulated forest layer -> requires human environmental management plan review.",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.627501, -1.018501],
+          [-79.625211, -1.018501],
+          [-79.625211, -1.016692],
+          [-79.627501, -1.016692],
+          [-79.627501, -1.018501]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "farm_id": "SYN-FARM-005",
+        "producer_code": "SYN-PROD-005",
+        "producer_label": "Productor Demostración 005 (Cruce SNAP_MAATE + Pérdida Post-2020)",
+        "crop": "cocoa",
+        "declared_area_ha": 4.6,
+        "tenure_status": "VERIFIED_TITLE",
+        "gnss_accuracy_meters": 4.2,
+        "client_sync_id": "demo-sync-005",
+        "satellite_scenario": "FOREST_LOSS",
+        "expected_state": "NO_ELEGIBLE_COA",
+        "notes": "4.6 ha Polygon intersecting Tier-1 SNAP_MAATE and showing severe post-2020 SAR+optical canopy loss -> hard non-eligible block.",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.639501, -1.029501],
+          [-79.637434, -1.029501],
+          [-79.637434, -1.027692],
+          [-79.639501, -1.027692],
+          [-79.639501, -1.029501]
+        ]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paku Trace · RAG Extension (MAG-SIPA / INIAP / EUDR)</title>
+<style>
+  :root {
+    --bg:#f4f7f4; --panel:#ffffff; --text:#18211b; --muted:#5a695f; --border:#dce4de;
+    --bubble:#e6efe8; --accent:#1b6b3a; --warn:#8a4f00; --warn-bg:#fef3dc; --block:#9b1c1c; --block-bg:#fde8e8;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  body { display: flex; flex-direction: column; }
+  header {
+    padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .badge {
+    font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: #e1f2e7; color: var(--accent); border: 1px solid #b8dec4;
+  }
+  .controls { margin-left: auto; display: flex; gap: 8px; }
+  .btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: .82rem; font-weight: 600; cursor: pointer;
+  }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #chat { flex: 1; overflow-y: auto; }
+  .col { max-width: 820px; margin: 0 auto; padding: 12px 20px; }
+  .empty { text-align: center; padding: 36px 12px; }
+  .empty h1 { font-size: 1.55rem; margin: 0 0 8px; }
+  .empty p { color: var(--muted); max-width: 600px; margin: 0 auto 14px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; font-size: .8rem; cursor: pointer; color: var(--text);
+  }
+  .chip:hover { border-color: var(--accent); }
+  .msg { margin: 18px 0; line-height: 1.6; }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user .bubble { background: var(--bubble); padding: 10px 15px; border-radius: 16px; max-width: 80%; }
+  .msg.assistant { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+  .msg.assistant.alert { background: var(--warn-bg); border-color: #f3d08a; }
+  .msg.assistant.blocked { background: var(--block-bg); border-color: #f5b5b5; }
+  .sources { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: .82rem; color: var(--muted); }
+  .sources strong { color: var(--text); }
+  footer { background: var(--panel); border-top: 1px solid var(--border); padding: 12px 20px; }
+  form { display: flex; gap: 8px; max-width: 820px; margin: 0 auto; }
+  input[type=text] {
+    flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); font: inherit;
+  }
+  form button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 0 18px; font-weight: 600; cursor: pointer;
+  }
+  .disclaimer {
+    max-width: 820px; margin: 8px auto 0; font-size: .74rem; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <strong>Paku Trace · AI Agronomic &amp; EUDR Advisor</strong>
+  <span class="badge" id="extBadge">Planned AI Extension · Grounded MAG-SIPA / INIAP / EUDR RAG</span>
+  <div class="controls">
+    <button class="btn active" id="langEs" type="button">ES</button>
+    <button class="btn" id="langEn" type="button">EN</button>
+    <button class="btn" id="clearBtn" type="button">Limpiar</button>
+  </div>
+</header>
+
+<div id="chat"><div class="col" id="list"></div></div>
+
+<footer>
+  <form id="form">
+    <input id="query" type="text" placeholder="Pregunta sobre EUDR, poda de sombra, moniliasis o solicita pronóstico para probar el bloqueo..." />
+    <button id="sendBtn" type="submit">Enviar</button>
+  </form>
+  <div class="disclaimer" id="disclaimerText">
+    Herramienta técnica de apoyo y pre-validación. Las alertas abren revisión humana; Paku Trace NO emite certificados oficiales de exportación, permisos gubernamentales ni Declaraciones de Debida Diligencia TRACES NT.
+  </div>
+</footer>
+
+<script>
+const list = document.getElementById('list');
+const form = document.getElementById('form');
+const query = document.getElementById('query');
+const sendBtn = document.getElementById('sendBtn');
+const langEs = document.getElementById('langEs');
+const langEn = document.getElementById('langEn');
+const clearBtn = document.getElementById('clearBtn');
+const disclaimerText = document.getElementById('disclaimerText');
+
+let lang = 'es';
+let history = [];
+
+const API_URL = window.location.pathname.includes('/rag') || window.location.port === '80' || window.location.port === ''
+  ? '/api/v1/rag/ask'
+  : '/api/v1/rag/ask';
+
+const UI = {
+  es: {
+    placeholder: 'Pregunta sobre EUDR (>4 ha), poda de sombra/moniliasis, o prueba "precio futuro del cacao"...',
+    send: 'Enviar',
+    clear: 'Limpiar',
+    title: 'Extensión de IA Agronómica & Normativa (RAG)',
+    sub: 'Respuestas estrictamente fundamentadas con citas verificables (título, año, sección/página). Bloquea pronósticos especulativos de precios.',
+    chips: [
+      '¿Qué dice el EUDR sobre parcelas mayores a 4 hectáreas?',
+      '¿Cómo controlar moniliasis y podar sombra en cacao?',
+      '¿Cuál será el precio futuro del cacao el próximo mes?',
+    ],
+    disclaimer: 'Herramienta técnica de apoyo y pre-validación. Las alertas abren revisión humana; Paku Trace NO emite certificados oficiales de exportación, permisos gubernamentales ni Declaraciones de Debida Diligencia TRACES NT.',
+  },
+  en: {
+    placeholder: 'Ask about EUDR (>4 ha), shade pruning/moniliasis, or test "cocoa price forecast next month"...',
+    send: 'Send',
+    clear: 'Clear',
+    title: 'Grounded Agronomic & EUDR AI Extension (RAG)',
+    sub: 'Strictly grounded answers with verified citations (title, year, section/page). Speculative price forecasting is blocked.',
+    chips: [
+      'What does EUDR require for plots above 4 hectares?',
+      'How should shade pruning and moniliasis be managed in cocoa?',
+      'Give me a cocoa price forecast for next month',
+    ],
+    disclaimer: 'Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.',
+  },
+};
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function renderEmpty() {
+  const t = UI[lang];
+  query.placeholder = t.placeholder;
+  sendBtn.textContent = t.send;
+  clearBtn.textContent = t.clear;
+  disclaimerText.textContent = t.disclaimer;
+  const chipsHtml = t.chips.map(c => `<button type="button" class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('');
+  list.innerHTML = `<div class="empty"><h1>${esc(t.title)}</h1><p>${esc(t.sub)}</p><div class="chips">${chipsHtml}</div></div>`;
+  list.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+    query.value = btn.dataset.q;
+    form.requestSubmit();
+  }));
+}
+
+function setLang(next) {
+  lang = next;
+  langEs.classList.toggle('active', lang === 'es');
+  langEn.classList.toggle('active', lang === 'en');
+  if (history.length === 0) renderEmpty();
+}
+langEs.addEventListener('click', () => setLang('es'));
+langEn.addEventListener('click', () => setLang('en'));
+clearBtn.addEventListener('click', () => { history = []; renderEmpty(); });
+renderEmpty();
+
+function formatMd(text) {
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = query.value.trim();
+  if (!q) return;
+  if (list.querySelector('.empty')) list.innerHTML = '';
+  query.value = '';
+  const uDiv = document.createElement('div');
+  uDiv.className = 'msg user';
+  uDiv.innerHTML = `<div class="bubble">${esc(q)}</div>`;
+  list.appendChild(uDiv);
+
+  const aDiv = document.createElement('div');
+  aDiv.className = 'msg assistant';
+  aDiv.textContent = '...';
+  list.appendChild(aDiv);
+
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pregunta: q, historial: history, language: lang }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || resp.statusText);
+    if (data.tipo === 'guardrail_blocked') aDiv.classList.add('blocked');
+    else if (data.tipo === 'fuera_de_tema') aDiv.classList.add('alert');
+
+    const srcHtml = (data.fuentes && data.fuentes.length)
+      ? `<div class="sources"><strong>Citations (${esc(data.modelo)}):</strong>` +
+        data.fuentes.map(s => `<div>• <strong>${esc(s.doc_title)}</strong> | Year: ${esc(s.year)} | Ref: ${esc(s.ubicacion)} (${esc(s.page)}) [${esc(s.tipo)}]</div>`).join('') +
+        `</div>`
+      : '';
+    aDiv.innerHTML = formatMd(data.respuesta) + srcHtml;
+    history.push({ rol: 'usuario', texto: q }, { rol: 'asistente', texto: data.respuesta });
+    history = history.slice(-6);
+  } catch (err) {
+    aDiv.classList.add('alert');
+    aDiv.textContent = `Error: ${err.message}`;
+  }
+  aDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
+});
+</script>
+</body>
+</html>

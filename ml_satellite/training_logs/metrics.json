@@ -1,0 +1,115 @@
+{
+  "data_origin": "SIMULATED_DEMO",
+  "benchmark_note": "Pipeline verification benchmark on farm-separated synthetic Sentinel-1/2 data. Never claim synthetic accuracy as real Ecuador field-farm accuracy.",
+  "generated_at_utc": "2026-12-21T21:27:45.002762+00:00",
+  "split_summary": {
+    "train_farms": 45,
+    "test_farms": 18,
+    "train_samples": 1080,
+    "test_samples": 432,
+    "farm_overlap_count": 0,
+    "test_class_counts": {
+      "STABLE_AGROFOREST": 144,
+      "REVIEW_PRUNING": 144,
+      "FOREST_LOSS": 144
+    }
+  },
+  "optical_only_baseline": {
+    "accuracy": 0.7199,
+    "macro_f1": 0.7178,
+    "weighted_f1": 0.7178,
+    "forest_loss_f1": 0.6007,
+    "forest_loss_precision": 0.5906,
+    "forest_loss_recall": 0.6111,
+    "shaded_cocoa_pruning_total": 144,
+    "shaded_cocoa_false_forest_loss_alerts": 61,
+    "shaded_cocoa_false_alert_rate": 0.4236,
+    "confusion_matrix": [
+      [
+        144,
+        0,
+        0
+      ],
+      [
+        4,
+        79,
+        61
+      ],
+      [
+        0,
+        56,
+        88
+      ]
+    ],
+    "per_class": {
+      "STABLE_AGROFOREST": {
+        "precision": 0.973,
+        "recall": 1.0,
+        "f1": 0.9863,
+        "support": 144
+      },
+      "REVIEW_PRUNING": {
+        "precision": 0.5852,
+        "recall": 0.5486,
+        "f1": 0.5663,
+        "support": 144
+      },
+      "FOREST_LOSS": {
+        "precision": 0.5906,
+        "recall": 0.6111,
+        "f1": 0.6007,
+        "support": 144
+      }
+    },
+    "classification_report": "                   precision    recall  f1-score   support\n\nSTABLE_AGROFOREST     0.9730    1.0000    0.9863       144\n   REVIEW_PRUNING     0.5852    0.5486    0.5663       144\n      FOREST_LOSS     0.5906    0.6111    0.6007       144\n\n         accuracy                         0.7199       432\n        macro avg     0.7163    0.7199    0.7178       432\n     weighted avg     0.7163    0.7199    0.7178       432\n"
+  },
+  "radar_optical_fusion": {
+    "accuracy": 0.9722,
+    "macro_f1": 0.9722,
+    "weighted_f1": 0.9722,
+    "forest_loss_f1": 0.9756,
+    "forest_loss_precision": 0.979,
+    "forest_loss_recall": 0.9722,
+    "shaded_cocoa_pruning_total": 144,
+    "shaded_cocoa_false_forest_loss_alerts": 3,
+    "shaded_cocoa_false_alert_rate": 0.0208,
+    "confusion_matrix": [
+      [
+        143,
+        1,
+        0
+      ],
+      [
+        4,
+        137,
+        3
+      ],
+      [
+        0,
+        4,
+        140
+      ]
+    ],
+    "per_class": {
+      "STABLE_AGROFOREST": {
+        "precision": 0.9728,
+        "recall": 0.9931,
+        "f1": 0.9828,
+        "support": 144
+      },
+      "REVIEW_PRUNING": {
+        "precision": 0.9648,
+        "recall": 0.9514,
+        "f1": 0.958,
+        "support": 144
+      },
+      "FOREST_LOSS": {
+        "precision": 0.979,
+        "recall": 0.9722,
+        "f1": 0.9756,
+        "support": 144
+      }
+    },
+    "classification_report": "                   precision    recall  f1-score   support\n\nSTABLE_AGROFOREST     0.9728    0.9931    0.9828       144\n   REVIEW_PRUNING     0.9648    0.9514    0.9580       144\n      FOREST_LOSS     0.9790    0.9722    0.9756       144\n\n         accuracy                         0.9722       432\n        macro avg     0.9722    0.9722    0.9722       432\n     weighted avg     0.9722    0.9722    0.9722       432\n"
+  }
+}

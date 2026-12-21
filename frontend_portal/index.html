@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paku Trace · Cooperative Technician Review Portal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg:#f3f6f4; --card:#ffffff; --ink:#16201a; --muted:#56665b; --border:#d4e0d8;
+    --green:#15803d; --amber:#d97706; --blue:#1d4ed8; --purple:#7e22ce; --red:#b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-size: 1.05rem; font-weight: 800; color: #14532d; }
+  .badge { font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; }
+  .nav { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-weight: 600; font-size: .83rem; cursor: pointer; text-decoration: none; }
+  .btn.primary { background: #14532d; color: #fff; border-color: #14532d; }
+  .container { max-width: 1280px; margin: 14px auto; padding: 0 16px; }
+  .legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 980px) { .legend { grid-template-columns: repeat(2, 1fr); } }
+  .st-card { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--green); border-radius: 10px; padding: 8px 10px; font-size: .75rem; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  #map { height: 390px; border-radius: 10px; border: 1px solid var(--border); }
+  .layer-toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: .78rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  tr.selected { background: #ecfdf5; }
+  tr:hover { background: #f8faf9; cursor: pointer; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #fff; }
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .comp-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: .8rem; background: #fafcfa; }
+  textarea, select, input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; margin-bottom: 8px; }
+  .sat-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .sat-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: .76rem; text-align: center; }
+  footer { max-width: 1280px; margin: 10px auto 24px; padding: 10px 16px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; font-size: .78rem; color: #78350f; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Paku Trace · Cooperative Technician Portal</span>
+  <span class="badge">SIMULATED_DEMO · Ecuador Cocoa Pilot</span>
+  <div class="nav">
+    <a class="btn" href="/pwa/">Offline PWA</a>
+    <a class="btn" href="/rag/">Agronomic RAG Extension</a>
+    <button class="btn primary" id="exportBundleBtn" type="button">Export GeoJSON Bundle (&lt;25 MB)</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="legend">
+    <div class="st-card" style="border-left-color:var(--green)"><strong>ELEGIBLE_EXPORTACION</strong><br>Clean S1/S2 + COA + Title</div>
+    <div class="st-card" style="border-left-color:var(--amber)"><strong>PENDIENTE_EVIDENCIA_CAMPO</strong><br>Shade pruning review (SAR OK)</div>
+    <div class="st-card" style="border-left-color:var(--blue)"><strong>APTA_AMBIENTAL_PENDIENTE_LEGALIDAD</strong><br>Blocked TRACES · MAG Referral</div>
+    <div class="st-card" style="border-left-color:var(--purple)"><strong>REVISION_JURIDICO_AMBIENTAL</strong><br>Tier-2 COA (BVP/PFE/SB/Indig.)</div>
+    <div class="st-card" style="border-left-color:var(--red)"><strong>NO_ELEGIBLE_EUDR / COA</strong><br>Post-2020 loss or SNAP_MAATE</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h3 style="margin:0 0 8px">Cooperative Plot Map &amp; 5 Official COA/MAATE Layers</h3>
+        <div id="map"></div>
+        <div class="layer-toggles" id="layerToggles"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px">Registered Plots (Click to Inspect)</h3>
+        <table>
+          <thead><tr><th>Farm ID</th><th>Type / Area</th><th>Tenure</th><th>Deterministic State</th></tr></thead>
+          <tbody id="plotsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="inspectorCard">
+        <h3 style="margin-top:0">Technician Review &amp; Radar-Optical Comparison</h3>
+        <div id="selectedHeader" style="font-size:.86rem;color:var(--muted)">Select a plot...</div>
+
+        <div class="sat-visual" id="satVisual"></div>
+
+        <div class="comp-grid" id="modelCompare"></div>
+
+        <form id="reviewForm">
+          <label style="font-size:.8rem;font-weight:600">Human-in-the-Loop Action</label>
+          <select id="reviewAction">
+            <option value="APPROVE_AGROFORESTRY">APPROVE_AGROFORESTRY (Confirm shade pruning)</option>
+            <option value="CONFIRM_MANAGEMENT_PLAN">CONFIRM_MANAGEMENT_PLAN (COA Tier-2)</option>
+            <option value="REQUEST_FIELD_PHOTO">REQUEST_FIELD_PHOTO</option>
+            <option value="CONFIRM_DEFORESTATION">CONFIRM_DEFORESTATION</option>
+          </select>
+          <label style="font-size:.8rem;font-weight:600">Technician Rationale (Audit Trail)</label>
+          <textarea id="reviewRationale" rows="2" placeholder="Enter documented field justification..."></textarea>
+          <div style="display:flex;gap:8px">
+            <button class="btn primary" type="submit">Submit Review Decision</button>
+            <button class="btn" id="runAuditBtn" type="button">Re-run S1/S2 Audit</button>
+          </div>
+        </form>
+        <div id="reviewStatus" style="font-size:.8rem;margin-top:6px;color:var(--green)"></div>
+        <div id="auditTrail" style="font-size:.78rem;margin-top:8px;color:var(--muted)"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Pre-Validation Passport &amp; Anti-Commingling QR</h3>
+        <div id="passportBox" style="display:flex;gap:12px;align-items:center;font-size:.82rem">Loading passport...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Legal Disclaimer:</strong> Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements. | Architecture: Huawei Cloud ECS + OBS + RDS PostgreSQL (PostGIS) + ModelArts Standard + ModelArts Studio MaaS.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const STATE_COLORS = {
+  ELEGIBLE_EXPORTACION: '#15803d',
+  PENDIENTE_EVIDENCIA_CAMPO: '#d97706',
+  APTA_AMBIENTAL_PENDIENTE_LEGALIDAD: '#1d4ed8',
+  REVISION_JURIDICO_AMBIENTAL: '#7e22ce',
+  NO_ELEGIBLE_EUDR: '#b91c1c',
+  NO_ELEGIBLE_COA: '#b91c1c',
+};
+const LAYER_COLORS = {
+  SNAP_MAATE: '#dc2626',
+  BVP_MAATE: '#9333ea',
+  PFE_MAATE: '#0284c7',
+  SOCIO_BOSQUE: '#0d9488',
+  TERRITORIOS_INDIGENAS: '#ca8a04',
+};
+
+let plots = [];
+let selectedFarmId = 'SYN-FARM-002';
+let map, farmGroup;
+const coaLayerGroups = {};
+
+try {
+  map = L.map('map').setView([-1.012, -79.626], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  farmGroup = L.layerGroup().addTo(map);
+} catch (e) {}
+
+async function loadCOALayers() {
+  const res = await fetch('/api/v1/plots/layers/coa');
+  const fc = await res.json();
+  const toggles = document.getElementById('layerToggles');
+  toggles.innerHTML = '';
+  for (const feat of fc.features) {
+    const src = feat.properties.layer_source;
+    const color = LAYER_COLORS[src] || '#555';
+    if (map) {
+      const lyr = L.geoJSON(feat, { style: { color, weight: 2, dashArray: '4 3', fillOpacity: 0.16 } })
+        .bindPopup(`<strong>${src}</strong> (${feat.properties.tier})<br>${feat.properties.name}<br><em>${feat.properties.legal_rule}</em>`);
+      lyr.addTo(map);
+      coaLayerGroups[src] = lyr;
+    }
+    const lbl = document.createElement('label');
+    lbl.innerHTML = `<input type="checkbox" checked data-src="${src}" style="width:auto;margin:0 4px 0 0"> <span style="color:${color};font-weight:700">${src}</span>`;
+    lbl.querySelector('input').addEventListener('change', (e) => {
+      if (!map || !coaLayerGroups[src]) return;
+      if (e.target.checked) coaLayerGroups[src].addTo(map);
+      else map.removeLayer(coaLayerGroups[src]);
+    });
+    toggles.appendChild(lbl);
+  }
+}
+
+async function loadPlots() {
+  const res = await fetch('/api/v1/plots');
+  const data = await res.json();
+  plots = data.plots || [];
+  renderTable();
+  renderMapFarms();
+  if (!plots.find(p => p.farm_id === selectedFarmId) && plots.length) selectedFarmId = plots[0].farm_id;
+  if (selectedFarmId) await selectFarm(selectedFarmId);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('plotsTable');
+  tbody.innerHTML = plots.map(p => {
+    const col = STATE_COLORS[p.state] || '#333';
+    return `<tr class="${p.farm_id === selectedFarmId ? 'selected' : ''}" data-fid="${p.farm_id}">
+      <td><strong>${p.farm_id}</strong></td>
+      <td>${p.geom_type} · ${p.effective_area_ha} ha</td>
+      <td>${p.tenure_status}</td>
+      <td><span class="tag" style="background:${col}">${p.state}</span></td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => selectFarm(tr.dataset.fid)));
+}
+
+function renderMapFarms() {
+  if (!map || !farmGroup) return;
+  farmGroup.clearLayers();
+  for (const p of plots) {
+    const col = STATE_COLORS[p.state] || '#333';
+    let lyr;
+    if (p.geometry.type === 'Point') {
+      const [lon, lat] = p.geometry.coordinates;
+      lyr = L.circleMarker([lat, lon], { radius: 8, color: col, fillColor: col, fillOpacity: 0.75 });
+    } else {
+      lyr = L.geoJSON({ type: 'Feature', geometry: p.geometry }, { style: { color: col, weight: 3, fillOpacity: 0.3 } });
+    }
+    lyr.bindTooltip(`${p.farm_id} (${p.state})`).on('click', () => selectFarm(p.farm_id));
+    lyr.addTo(farmGroup);
+  }
+}
+
+async function selectFarm(farmId) {
+  selectedFarmId = farmId;
+  renderTable();
+  const farm = await (await fetch(`/api/v1/plots/${farmId}`)).json();
+  const audit = (farm.audits && farm.audits[0]) || {};
+  document.getElementById('selectedHeader').innerHTML =
+    `<strong>${farm.farm_id}</strong> (${farm.data_origin}) · GeoID: <code>${farm.geoid}</code> · State: <strong>${farm.state}</strong><br>` +
+    `COA Tier-1: ${farm.coa_tier1_hits.join(', ') || 'None'} | Tier-2: ${farm.coa_tier2_hits.join(', ') || 'None'}`;
+
+  const isPrune = audit.radar_optical_class === 'REVIEW_PRUNING';
+  const isLoss = audit.radar_optical_class === 'FOREST_LOSS';
+  document.getElementById('satVisual').innerHTML = `
+    <div class="sat-card" style="background:#dcfce7">
+      <strong>Baseline 2020-12-31 (EUDR Cut-off)</strong><br>
+      NDVI: 0.78 | S1 VH: -14.2 dB<br><small>Intact Agroforestry Canopy</small>
+    </div>
+    <div class="sat-card" style="background:${isLoss ? '#fee2e2' : isPrune ? '#fef3c7' : '#dcfce7'}">
+      <strong>Assessment 2025–2026</strong><br>
+      ${isLoss ? 'NDVI: 0.29 | S1 VH: -19.2 dB' : isPrune ? 'NDVI: 0.36 (drop) | S1 VH: -14.4 dB (stable)' : 'NDVI: 0.75 | S1 VH: -14.2 dB'}<br>
+      <small>${isLoss ? 'Structural Canopy Clearing' : isPrune ? 'Shade Pruning Signature' : 'Canopy Stable'}</small>
+    </div>
+  `;
+
+  document.getElementById('modelCompare').innerHTML = `
+    <div class="comp-box">
+      <strong>Optical-Only Baseline (S2)</strong><br>
+      Prediction: <strong>${audit.optical_baseline_class || 'N/A'}</strong><br>
+      <small>${isPrune ? 'False forest-loss alert triggered by shade pruning.' : 'Optical vegetation index assessment.'}</small>
+    </div>
+    <div class="comp-box" style="border-color:#15803d;background:#f0fdf4">
+      <strong>Radar-Optical Fusion (S1+S2)</strong><br>
+      Prediction: <strong>${audit.radar_optical_class || 'N/A'}</strong><br>
+      <small>${audit.evidence_summary || ''}</small>
+    </div>
+  `;
+
+  if (farmId === 'SYN-FARM-002' && !document.getElementById('reviewRationale').value) {
+    document.getElementById('reviewRationale').value = 'Confirmed shade pruning via field photo — SIMULATED_DEMO';
+  }
+
+  const revs = farm.reviews || [];
+  document.getElementById('auditTrail').innerHTML = revs.length
+    ? `<strong>Audit Trail (${revs.length}):</strong><br>` + revs.map(r => `• ${r.previous_state} → <strong>${r.new_state}</strong>: "${r.rationale}"`).join('<br>')
+    : 'No manual technician transitions logged yet.';
+
+  const pass = await (await fetch(`/api/v1/exports/passport/${farmId}?lot_weight_kg=1200`)).json();
+  document.getElementById('passportBox').innerHTML = `
+    <img src="${pass.qr_data_uri}" width="110" height="110" alt="QR Passport" style="border:1px solid #ddd;border-radius:8px"/>
+    <div>
+      <div><strong>EU Export Allowed:</strong> ${pass.export_allowed}</div>
+      <div><strong>MAG Yield Quota:</strong> ${pass.lot_weight_kg} / ${pass.max_allowed_kg} kg (${pass.yield_quota_passed ? 'PASS' : 'EXCEEDED'})</div>
+      ${pass.mag_sigtierras_referral ? `<div style="color:#1d4ed8"><strong>Referral:</strong> ${pass.mag_sigtierras_referral.channel}</div>` : ''}
+      <div style="margin-top:6px"><a class="btn" href="/api/v1/exports/passport/${farmId}?format=html" target="_blank">Open HTML Passport</a></div>
+    </div>
+  `;
+}
+
+document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const action = document.getElementById('reviewAction').value;
+  const rationale = document.getElementById('reviewRationale').value.trim();
+  const resp = await fetch(`/api/v1/reviews/${selectedFarmId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, rationale, field_photo_ref: 'local://field_photo_demo.jpg' })
+  });
+  const data = await resp.json();
+  const st = document.getElementById('reviewStatus');
+  if (!resp.ok) {
+    st.style.color = '#b91c1c';
+    st.textContent = data.detail || 'Review rejected';
+  } else {
+    st.style.color = '#15803d';
+    st.textContent = `Updated ${selectedFarmId} -> ${data.farm.state}`;
+    await loadPlots();
+  }
+});
+
+document.getElementById('runAuditBtn').addEventListener('click', async () => {
+  await fetch(`/api/v1/audits/${selectedFarmId}/run`, { method: 'POST' });
+  await loadPlots();
+});
+
+document.getElementById('exportBundleBtn').addEventListener('click', async () => {
+  window.location.href = '/api/v1/exports/geojson-bundle';
+});
+
+(async () => {
+  await loadCOALayers();
+  await loadPlots();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Private local context and deliverables (LOPDP / never commit to GitHub)
+_local_context/
+.env
+*.env.local
+*Group_Photo*
+*foto_grupal*
+*.key
+*.pem
+*credentials*
+*access_key*
+*Huawei Talent pagina.pdf
+*Huawei Talent.pdf
+
+# Python & Node environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+node_modules/
+
+# Large temporary imagery & submission archive
+raw_imagery/
+*.tif
+*.tiff
+*.zip
+*.rar
+*.mp4.tmp
+
+# Local generated artifacts (keep tracked sample_corpus & weights)
+backend/local_storage/
+rag_extension/documentos/
+*.log

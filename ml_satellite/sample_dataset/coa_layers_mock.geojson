@@ -1,0 +1,108 @@
+{
+  "type": "FeatureCollection",
+  "name": "paku_trace_coa_layers_mock",
+  "data_origin": "SIMULATED_DEMO",
+  "legal_disclaimer": "Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_source": "SNAP_MAATE",
+        "tier": "TIER_1_INTANGIBLE",
+        "name": "Reserva Ecológica Sintética Cotacachi-Demo (SNAP)",
+        "legal_rule": "Strict protection; hard block NO_ELEGIBLE_COA",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.642000, -1.032000],
+          [-79.634000, -1.032000],
+          [-79.634000, -1.025000],
+          [-79.642000, -1.025000],
+          [-79.642000, -1.032000]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_source": "BVP_MAATE",
+        "tier": "TIER_2_REGULATED",
+        "name": "Bosque Protector Sintético Estero Verde (BVP)",
+        "legal_rule": "Regulated use; opens REVISION_JURIDICO_AMBIENTAL human review",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.631000, -1.021000],
+          [-79.622000, -1.021000],
+          [-79.622000, -1.014000],
+          [-79.631000, -1.014000],
+          [-79.631000, -1.021000]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_source": "PFE_MAATE",
+        "tier": "TIER_2_REGULATED",
+        "name": "Patrimonio Forestal del Estado Sintético Bloque Norte (PFE)",
+        "legal_rule": "Regulated use; opens REVISION_JURIDICO_AMBIENTAL human review",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.618000, -0.996000],
+          [-79.611000, -0.996000],
+          [-79.611000, -0.990000],
+          [-79.618000, -0.990000],
+          [-79.618000, -0.996000]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_source": "SOCIO_BOSQUE",
+        "tier": "TIER_2_REGULATED",
+        "name": "Convenio Socio Bosque Sintético Río Claro",
+        "legal_rule": "Regulated conservation agreement; opens REVISION_JURIDICO_AMBIENTAL",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.609000, -1.012000],
+          [-79.603000, -1.012000],
+          [-79.603000, -1.007000],
+          [-79.609000, -1.007000],
+          [-79.609000, -1.012000]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "layer_source": "TERRITORIOS_INDIGENAS",
+        "tier": "TIER_2_REGULATED",
+        "name": "Territorio Comunitario Ancestral Sintético Yaku",
+        "legal_rule": "Regulated communal consent verification; opens REVISION_JURIDICO_AMBIENTAL",
+        "data_origin": "SIMULATED_DEMO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-79.644000, -0.998000],
+          [-79.636000, -0.998000],
+          [-79.636000, -0.992000],
+          [-79.644000, -0.992000],
+          [-79.644000, -0.998000]
+        ]]
+      }
+    }
+  ]
+}

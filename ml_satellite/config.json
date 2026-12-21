@@ -1,0 +1,28 @@
+{
+  "model_algorithm": "paku_trace_radar_optical_fusion",
+  "model_type": "PyTorch",
+  "runtime": "pytorch_2.2-cuda_11.8-py310-ubuntu20.04",
+  "metrics": {
+    "f1_target": 0.85
+  },
+  "apis": [
+    {
+      "protocol": "http",
+      "url": "/",
+      "method": "post",
+      "request": {
+        "Content-type": "application/json",
+        "data": {
+          "type": "object",
+          "properties": {
+            "x_opt": { "type": "array", "items": { "type": "number" } },
+            "x_sar": { "type": "array", "items": { "type": "number" } }
+          }
+        }
+      },
+      "response": {
+        "Content-type": "application/json"
+      }
+    }
+  ]
+}

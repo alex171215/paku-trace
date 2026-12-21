@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b6b3a">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Paku Trace · Offline-First Field PWA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root { --bg:#f4f7f5; --card:#fff; --ink:#17211a; --muted:#56665b; --border:#d5e0d8; --green:#1b6b3a; --amber:#b45309; --red:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e1f2e7; color: var(--green); }
+  .pill.offline { background: #fde8e8; color: var(--red); }
+  .pill.demo { background: #fef3c7; color: #92400e; }
+  .controls { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-weight: 600; cursor: pointer; font-size: .84rem; }
+  .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn.warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  main { max-width: 1080px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  #map { height: 340px; border-radius: 10px; border: 1px solid var(--border); background: #e8f0ea; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+  .field { flex: 1; min-width: 140px; }
+  .alert-box { padding: 10px 12px; border-radius: 8px; font-size: .84rem; margin: 10px 0; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .alert-box.margin { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+  .queue-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; font-size: .83rem; background: #fafcfa; }
+  pre { background: #141c17; color: #d1fae5; padding: 10px; border-radius: 8px; font-size: .78rem; overflow-x: auto; max-height: 180px; }
+  footer { max-width: 1080px; margin: 12px auto 24px; padding: 0 16px; font-size: .75rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Paku Trace · Offline-First Field PWA</strong>
+  <span class="pill demo">SIMULATED_DEMO</span>
+  <span class="pill" id="netPill">ONLINE · Ready to Sync</span>
+  <div class="controls">
+    <button class="btn" id="toggleAirplane" type="button">Toggle Airplane Mode</button>
+    <button class="btn" id="langToggle" type="button">ES / EN</button>
+    <a class="btn" href="/portal/">Technician Portal →</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h3 id="mapTitle" style="margin-top:0">Offline GNSS Capture Map (WGS84 EPSG:4326 · &ge;6 decimals)</h3>
+    <div id="map"></div>
+    <div class="alert-box margin" id="marginNotice">
+      EUDR Art. 2(28) requires a closed Polygon &gt; 4 ha. Paku Trace triggers Polygon capture above <strong>3.5 ha</strong> as a GNSS safety margin.
+    </div>
+    <div class="row">
+      <button class="btn primary" id="captureSyn2Btn" type="button">Capture SYN-FARM-002 (4.2 ha Polygon · Shade Pruning)</button>
+      <button class="btn" id="captureNativeGnssBtn" type="button">Use Device GNSS</button>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Farm ID</label>
+        <input id="farmIdInput" value="SYN-FARM-002">
+      </div>
+      <div class="field">
+        <label>Declared / Estimated Area (ha)</label>
+        <input id="areaInput" type="number" step="0.1" value="4.2">
+      </div>
+      <div class="field">
+        <label>GNSS Accuracy (m)</label>
+        <input id="gnssAccInput" type="number" step="0.1" value="4.1">
+      </div>
+      <div class="field">
+        <label>Tenure Status</label>
+        <select id="tenureInput">
+          <option value="VERIFIED_TITLE">VERIFIED_TITLE</option>
+          <option value="COMMUNAL_CERT">COMMUNAL_CERT</option>
+          <option value="MAG_IN_PROCESS">MAG_IN_PROCESS</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn warn" id="saveOfflineBtn" type="button">Save Plot Locally to IndexedDB</button>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0">IndexedDB Offline Queue (Survives Reload)</h3>
+    <p style="font-size:.83rem;color:var(--muted);margin-top:0">
+      Plots stay safely stored in browser <code>IndexedDB</code> during Airplane Mode. When reconnected, clicking Sync twice sends the same <code>client_sync_id</code> + <code>GeoID</code> and proves single-row idempotent deduplication.
+    </p>
+    <div class="row">
+      <button class="btn primary" id="syncBtn" type="button">Sync Pending Plots to FastAPI + PostGIS</button>
+      <button class="btn" id="doubleSyncBtn" type="button">Test Idempotent Double-Sync (x2)</button>
+    </div>
+    <div id="queueList"></div>
+    <h4 style="margin-bottom:6px">Server Sync Log</h4>
+    <pre id="syncLog">Waiting for sync action...</pre>
+  </section>
+</main>
+
+<footer id="legalFooter">
+  Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const DB_NAME = 'paku_trace_pwa';
+const STORE_NAME = 'pending_plots';
+let airplaneMode = localStorage.getItem('paku_airplane_mode') === '1';
+let lang = 'en';
+let currentGeom = {
+  type: 'Polygon',
+  coordinates: [[
+    [-79.622501, -1.006501],
+    [-79.620614, -1.006501],
+    [-79.620614, -1.004692],
+    [-79.622501, -1.004692],
+    [-79.622501, -1.006501]
+  ]]
+};
+
+// Register Service Worker for offline shell & tile caching
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Initialize Leaflet with safe offline grid fallback
+let map, plotLayer;
+try {
+  map = L.map('map').setView([-1.0056, -79.6215], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+  plotLayer = L.geoJSON({ type: 'Feature', geometry: currentGeom }, {
+    style: { color: '#d97706', weight: 3, fillOpacity: 0.25 }
+  }).addTo(map);
+} catch (e) {
+  document.getElementById('map').innerHTML = '<div style="padding:20px;text-align:center">Offline Map Canvas Ready (SYN-FARM-002 Polygon Loaded)</div>';
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME, { keyPath: 'client_sync_id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePlot(record) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getAllPlots() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function renderQueue() {
+  const items = await getAllPlots();
+  const container = document.getElementById('queueList');
+  if (!items.length) {
+    container.innerHTML = '<div class="queue-item">No plots in IndexedDB queue yet. Capture or click "Save Plot Locally".</div>';
+    return;
+  }
+  container.innerHTML = items.map(it => `
+    <div class="queue-item">
+      <strong>${it.farm_id}</strong> · ${it.geometry.type} (${it.declared_area_ha} ha) · GNSS ±${it.gnss_accuracy_meters}m<br>
+      <small>client_sync_id: <code>${it.client_sync_id}</code> · Status: <strong>${it.sync_status || 'PENDING_LOCAL'}</strong></small>
+    </div>
+  `).join('');
+}
+
+function updateNetUI() {
+  const pill = document.getElementById('netPill');
+  const syncBtn = document.getElementById('syncBtn');
+  const dblBtn = document.getElementById('doubleSyncBtn');
+  if (airplaneMode) {
+    pill.textContent = lang === 'es' ? 'MODO AVIÓN · Offline IndexedDB' : 'AIRPLANE MODE · Offline IndexedDB';
+    pill.classList.add('offline');
+    syncBtn.disabled = true;
+    dblBtn.disabled = true;
+  } else {
+    pill.textContent = lang === 'es' ? 'EN LÍNEA · Listo para sincronizar' : 'ONLINE · Ready to Sync';
+    pill.classList.remove('offline');
+    syncBtn.disabled = false;
+    dblBtn.disabled = false;
+  }
+}
+
+document.getElementById('toggleAirplane').addEventListener('click', () => {
+  airplaneMode = !airplaneMode;
+  localStorage.setItem('paku_airplane_mode', airplaneMode ? '1' : '0');
+  updateNetUI();
+});
+
+document.getElementById('langToggle').addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  document.getElementById('mapTitle').textContent = lang === 'es'
+    ? 'Mapa de Captura GNSS Offline (WGS84 EPSG:4326 · ≥6 decimales)'
+    : 'Offline GNSS Capture Map (WGS84 EPSG:4326 · ≥6 decimals)';
+  document.getElementById('legalFooter').textContent = lang === 'es'
+    ? 'Herramienta técnica de apoyo y pre-validación. Las alertas abren revisión humana; Paku Trace NO emite certificados oficiales de exportación, permisos gubernamentales ni Declaraciones de Debida Diligencia TRACES NT.'
+    : 'Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.';
+  updateNetUI();
+});
+
+document.getElementById('captureSyn2Btn').addEventListener('click', () => {
+  document.getElementById('farmIdInput').value = 'SYN-FARM-002';
+  document.getElementById('areaInput').value = '4.2';
+  document.getElementById('gnssAccInput').value = '4.1';
+  document.getElementById('tenureInput').value = 'VERIFIED_TITLE';
+  currentGeom = {
+    type: 'Polygon',
+    coordinates: [[
+      [-79.622501, -1.006501],
+      [-79.620614, -1.006501],
+      [-79.620614, -1.004692],
+      [-79.622501, -1.004692],
+      [-79.622501, -1.006501]
+    ]]
+  };
+  if (plotLayer && map) {
+    plotLayer.clearLayers();
+    plotLayer.addData({ type: 'Feature', geometry: currentGeom });
+    map.fitBounds(plotLayer.getBounds());
+  }
+});
+
+document.getElementById('captureNativeGnssBtn').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    document.getElementById('syncLog').textContent = 'Geolocation API unavailable; using synthetic SYN-FARM-002 fallback.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lon = Number(pos.coords.longitude.toFixed(6));
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      document.getElementById('gnssAccInput').value = (pos.coords.accuracy || 5.0).toFixed(1);
+      const area = parseFloat(document.getElementById('areaInput').value || '2.0');
+      if (area > 3.5) {
+        currentGeom = {
+          type: 'Polygon',
+          coordinates: [[[lon, lat], [Number((lon + 0.001887).toFixed(6)), lat], [Number((lon + 0.001887).toFixed(6)), Number((lat + 0.001809).toFixed(6))], [lon, Number((lat + 0.001809).toFixed(6))], [lon, lat]]]
+        };
+      } else {
+        currentGeom = { type: 'Point', coordinates: [lon, lat] };
+      }
+      document.getElementById('syncLog').textContent = `Captured native GNSS: [${lon}, ${lat}] (±${pos.coords.accuracy.toFixed(1)}m)`;
+    },
+    () => {
+      document.getElementById('syncLog').textContent = 'GNSS permission unavailable; retained synthetic SYN-FARM-002 fallback.';
+    },
+    { enableHighAccuracy: true, timeout: 4000 }
+  );
+});
+
+document.getElementById('saveOfflineBtn').addEventListener('click', async () => {
+  const farmId = document.getElementById('farmIdInput').value.trim() || 'SYN-FARM-002';
+  const areaHa = parseFloat(document.getElementById('areaInput').value || '4.2');
+  const acc = parseFloat(document.getElementById('gnssAccInput').value || '4.1');
+  const tenure = document.getElementById('tenureInput').value;
+  if (areaHa > 3.5 && currentGeom.type === 'Point') {
+    document.getElementById('syncLog').textContent = 'ALERT: Area > 3.5 ha triggers mandatory Polygon capture (EUDR Art. 2(28) > 4 ha).';
+    return;
+  }
+  const rec = {
+    farm_id: farmId,
+    client_sync_id: farmId === 'SYN-FARM-002' ? 'demo-sync-002' : `pwa-${Date.now()}`,
+    producer_code: farmId === 'SYN-FARM-002' ? 'SYN-PROD-002' : 'SYN-PROD-PWA',
+    crop: 'cocoa',
+    declared_area_ha: areaHa,
+    gnss_accuracy_meters: acc,
+    tenure_status: tenure,
+    satellite_scenario: farmId === 'SYN-FARM-002' ? 'REVIEW_PRUNING' : 'STABLE_AGROFOREST',
+    data_origin: 'SIMULATED_DEMO',
+    geometry: currentGeom,
+    sync_status: airplaneMode ? 'SAVED_OFFLINE_INDEXEDDB' : 'QUEUED_READY'
+  };
+  await savePlot(rec);
+  await renderQueue();
+  document.getElementById('syncLog').textContent = `Saved ${rec.farm_id} to IndexedDB (${rec.sync_status}). Safe to reload page offline.`;
+});
+
+async function runSync(times = 1) {
+  if (airplaneMode) return;
+  const items = await getAllPlots();
+  if (!items.length) {
+    document.getElementById('syncLog').textContent = 'Queue empty. Save a plot first.';
+    return;
+  }
+  const logs = [];
+  for (let pass = 1; pass <= times; pass++) {
+    for (const item of items) {
+      const resp = await fetch('/api/v1/pwa/sync-geometry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item)
+      });
+      const data = await resp.json();
+      item.sync_status = data.deduplicated ? 'SYNCED_IDEMPOTENT (1 ROW)' : 'SYNCED_CREATED';
+      await savePlot(item);
+      logs.push(`Pass ${pass} -> farm_id=${data.farm_id}, geoid=${data.geoid}, deduplicated=${data.deduplicated}, state=${data.farm?.state}`);
+    }
+  }
+  await renderQueue();
+  document.getElementById('syncLog').textContent = logs.join('\n');
+}
+
+document.getElementById('syncBtn').addEventListener('click', () => runSync(1));
+document.getElementById('doubleSyncBtn').addEventListener('click', () => runSync(2));
+
+updateNetUI();
+renderQueue();
+</script>
+</body>
+</html>
