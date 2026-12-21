@@ -13,8 +13,8 @@ RAG_DIR = Path(__file__).resolve().parents[4] / "rag_extension"
 if str(RAG_DIR) not in sys.path:
     sys.path.insert(0, str(RAG_DIR))
 
-from asistente import Asistente  # noqa: E402
-from llm_client import active_model_name, get_provider  # noqa: E402
+from asistente import Asistente  # type: ignore[import-not-found]  # noqa: E402
+from llm_client import active_model_name, get_provider  # type: ignore[import-not-found]  # noqa: E402
 
 router = APIRouter(prefix="/api/v1/rag", tags=["Agronomic & EUDR RAG Extension"])
 

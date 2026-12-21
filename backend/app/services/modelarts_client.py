@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 import uuid
 from pathlib import Path
@@ -16,7 +15,7 @@ ML_DIR = Path(__file__).resolve().parents[3] / "ml_satellite"
 if str(ML_DIR) not in sys.path:
     sys.path.insert(0, str(ML_DIR))
 
-from data_pipeline import get_demo_farm_observation  # noqa: E402
+from data_pipeline import get_demo_farm_observation  # type: ignore[import-not-found]  # noqa: E402
 
 
 class SatelliteInferenceClient:
@@ -25,11 +24,11 @@ class SatelliteInferenceClient:
 
     def _get_local_service(self):
         if self._service is None:
-            from customize_service import PakuSatelliteService  # noqa: E402
+            from customize_service import PakuSatelliteService  # type: ignore[import-not-found]  # noqa: E402
 
             weights_dir = ML_DIR / "weights"
             if not (weights_dir / "radar_optical_fusion.pt").exists():
-                import train  # noqa: E402
+                import train  # type: ignore[import-not-found]  # noqa: E402
 
                 train.main()
             self._service = PakuSatelliteService(model_path=str(weights_dir / "radar_optical_fusion.pt"))

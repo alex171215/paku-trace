@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -168,8 +167,8 @@ def test_shade_pruning_inference_and_human_review_workflow(client: TestClient):
 
 
 def test_modelarts_customize_service_smoke():
-    from customize_service import PakuSatelliteService
-    from data_pipeline import get_demo_farm_observation
+    from customize_service import PakuSatelliteService  # type: ignore[import-not-found]
+    from data_pipeline import get_demo_farm_observation  # type: ignore[import-not-found]
 
     svc = PakuSatelliteService()
     xo, xs = get_demo_farm_observation("REVIEW_PRUNING")
