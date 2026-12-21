@@ -19,9 +19,9 @@ ZIP_NAME = "Paku Trace - Pontificia Universidad Catolica del Ecuador - Ecuador.z
 
 EXCLUDED_DIRS = {
     ".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_modules",
-    "_local_context", "raw_imagery", "local_storage", ".agents", "RAG",
+    "_local_context", "raw_imagery", "local_storage", ".agents", ".vscode", "RAG", "_inspect",
 }
-EXCLUDED_FILES = {ZIP_NAME, ".env", "Huawei Talent.pdf", "Huawei Talent pagina.pdf"}
+EXCLUDED_FILES = {ZIP_NAME, ".env", "AGENTS.md", "pyrightconfig.json", "Huawei Talent.pdf", "Huawei Talent pagina.pdf"}
 
 SECRET_OR_PII_PATTERNS = [
     (re.compile(r"\+593\d{8,10}"), "Ecuadorian phone number"),
