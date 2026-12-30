@@ -18,7 +18,9 @@
 
 ---
 
-## 2. Four-Layer Huawei Cloud Architecture
+## 2. Target Four-Layer Huawei Cloud Architecture
+
+> **Deployment status (National stage, 29 Dec 2026):** the diagram below is the TARGET pilot architecture. What is actually deployed and verified on Huawei Cloud is Docker Compose (Nginx, FastAPI, PostGIS 16, Redis) on one ECS instance in AP-Singapore, plus an OBS bucket used as a project file store. ELB, DCS, Cloud Eye dashboards, RDS, ModelArts and ModelArts Studio (MaaS) are planned and NOT used. The live run uses `storage_backend=local`, `inference_backend=local` and `llm_provider=mock`. See `cloud_evidence/` in the submission.
 
 ```
 [Layer 1: Edge]      Offline-First PWA (IndexedDB + Cached Tiles + GNSS)  |  Technician Review Portal
