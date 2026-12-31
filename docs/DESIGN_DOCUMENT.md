@@ -2,7 +2,7 @@
 
 **Competition:** 11th Huawei ICT Competition 2026–2027 (LATAM · Innovation Competition)
 **Institution:** Pontificia Universidad Católica del Ecuador (PUCE)
-**Team:** Paku Trace · Instructor: Nelson Esteban Salgado Reyes · Students: Paúl Alexander Rosero Carrión (Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissete Cadena Chavez
+**Team:** Paku Trace · Instructor: Nelson Esteban Salgado Reyes · Students: Paúl Alexander Rosero Carrión (Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissette Cadena Chavez
 
 > **Legal Disclaimer:** Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does NOT issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.
 

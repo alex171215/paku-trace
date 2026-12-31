@@ -107,7 +107,7 @@ def main() -> None:
         "11th Huawei ICT Competition 2026–2027 · Latin America Innovation Competition",
         "University: Pontificia Universidad Católica del Ecuador (PUCE)",
         "Instructor: Nelson Esteban Salgado Reyes",
-        "Registered Team: Paúl Alexander Rosero Carrión (Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissete Cadena Chavez",
+        "Registered Team: Paúl Alexander Rosero Carrión (Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissette Cadena Chavez",
         "Technical decision-support and pre-validation aid; does NOT issue official export certificates or TRACES NT DDS.",
     ]:
         pm = mtf.add_paragraph()

@@ -3,7 +3,7 @@
 **11th Huawei ICT Competition 2026–2027 · Latin America · Innovation Competition (*Creating Innovative AI Applications Powered by Huawei Cloud*)**
 **Institution:** Pontificia Universidad Católica del Ecuador (PUCE)
 **Instructor:** Nelson Esteban Salgado Reyes
-**Registered Team (3 Students):** Paúl Alexander Rosero Carrión (Team Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissete Cadena Chavez
+**Registered Team (3 Students):** Paúl Alexander Rosero Carrión (Team Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissette Cadena Chavez
 *(Internal research contribution acknowledgement: Alejandro Sebastian Flores Lugmana)*
 
 > **Legal Disclaimer:** Technical decision-support and pre-validation aid. Alerts open human review; Paku Trace does **NOT** issue official export certificates, government permits, or EU TRACES NT Due Diligence Statements.

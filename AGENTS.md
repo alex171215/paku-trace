@@ -5,7 +5,7 @@
 - University: Pontificia Universidad Católica del Ecuador (PUCE)
 - Track: 11th Huawei ICT Competition 2026–2027 — Innovation Competition (LATAM · Creating Innovative AI Applications Powered by Huawei Cloud)
 - Instructor: Nelson Esteban Salgado Reyes
-- Registered Students (3): Paúl Alexander Rosero Carrión (Team Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissete Cadena Chavez
+- Registered Students (3): Paúl Alexander Rosero Carrión (Team Leader), Gabriel Alejandro Aguinaga Troya, Joselyn Lissette Cadena Chavez
 - Internal acknowledgement (4th research contributor, not registered due to 3-student rule): Alejandro Sebastian Flores Lugmana
 - Initial Pilot Scope: Smallholder **cocoa** cooperative in Ecuador (coffee expansion comes next).
 ## 2. Non-Negotiable Integrity, Legal & LOPDP Privacy Rules
